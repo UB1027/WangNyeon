@@ -1,0 +1,82 @@
+name: Spring CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-ci.yml"
+  pull_request:
+    branches: ["main", "develop"]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: wangnyeon
+          POSTGRES_USER: wangnyeon
+          POSTGRES_PASSWORD: ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wangnyeon -d wangnyeon"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DB_PASSWORD: ci-password
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: JDK 21 설정
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Gradle 설정
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: 테스트 리포트 업로드
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: app/build/reports/tests/test
+
+      - name: Discord 알림
+        if: ${{ !cancelled() }}
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ job.status }}
+          title: ${{ job.status == 'success' && '✅ 성공 ✅' || '❗️ 실패 ❗️' }}
+          description: WangNyeon 빌드 ${{ job.status == 'success' && '성공' || '실패' }}
+          username: WangNyeon-bot
