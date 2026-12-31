@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: wangnyeon
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/wangnyeon}
+    username: ${DB_USER:wangnyeon}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
