@@ -1,0 +1,20 @@
+package com.wangnyeon.global.exception;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값을 다시 확인해 주세요."),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "찾으시는 정보가 없어요."),
+    EXTERNAL_API_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "추천 정보를 잠시 불러올 수 없어요.");
+
+    private final HttpStatus status;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
+    public HttpStatus status() { return status; }
+    public String message() { return message; }
+}
