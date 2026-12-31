@@ -1,0 +1,14 @@
+spring:
+  config:
+    import: optional:file:../infra/.env[.properties]
+  thymeleaf:
+    cache: false
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.wangnyeon: debug
