@@ -18,15 +18,15 @@ public class PlaceRepository {
 
     public Optional<PlaceRow> findById(long placeId) {
         return jdbcClient.sql("""
-                        SELECT id, lot_address, road_address
+                        SELECT id, road_address, lot_address
                         FROM place
                         WHERE id = :placeId
                         """)
             .param("placeId", placeId)
             .query((rs, rowNum) -> new PlaceRow(
                 rs.getLong("id"),
-                rs.getString("lot_address"),
-                rs.getString("road_address")))
+                rs.getString("road_address"),
+                rs.getString("lot_address")))
             .optional();
     }
 

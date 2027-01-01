@@ -40,7 +40,7 @@ class PlaceRepositoryTest {
     @Test
     void 자리를_id로_찾는다() {
         assertThat(placeRepository.findById(placeId))
-            .hasValue(new PlaceRow(placeId, "왕년테스트시 가동 1", "왕년테스트시 가로 1"));
+            .hasValue(new PlaceRow(placeId, "왕년테스트시 가로 1", "왕년테스트시 가동 1"));
     }
 
     @Test

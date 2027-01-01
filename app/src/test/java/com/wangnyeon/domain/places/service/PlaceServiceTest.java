@@ -27,7 +27,7 @@ class PlaceServiceTest {
 
     @Test
     void 자리의_주소와_가게_변천사를_돌려준다() {
-        given(placeRepository.findById(10L)).willReturn(Optional.of(new PlaceRow(10L, "광주 동구 충장로1가 1", "광주 동구 충장로 1")));
+        given(placeRepository.findById(10L)).willReturn(Optional.of(new PlaceRow(10L, "광주 동구 충장로 1", "광주 동구 충장로1가 1")));
         given(placeRepository.findStoresByPlaceId(10L)).willReturn(List.of(
             new PlaceStoreRow(1L, "충장다방", LocalDate.of(1995, 3, 1), LocalDate.of(2012, 6, 30)),
             new PlaceStoreRow(2L, "Cafe 충장", LocalDate.of(2012, 9, 1), null)));
@@ -41,7 +41,7 @@ class PlaceServiceTest {
 
     @Test
     void 가게_기록이_없는_자리는_빈_변천사를_돌려준다() {
-        given(placeRepository.findById(10L)).willReturn(Optional.of(new PlaceRow(10L, "광주 동구 충장로1가 1", null)));
+        given(placeRepository.findById(10L)).willReturn(Optional.of(new PlaceRow(10L, null, "광주 동구 충장로1가 1")));
         given(placeRepository.findStoresByPlaceId(10L)).willReturn(List.of());
 
         assertThat(service.getTimeline(10L).stores()).isEmpty();
