@@ -1,4 +1,12 @@
 package com.wangnyeon.domain.recommendations.service;
 
-public record AiPick() {
+import java.util.List;
+
+public record AiPick(
+    String id,
+    String name,
+    int mentionCount,
+    double averageRank,
+    List<String> mentionedBy
+) {
 }
