@@ -9,11 +9,14 @@ import com.wangnyeon.domain.recommendations.dto.RecommendationListResponse;
 import com.wangnyeon.domain.recommendations.dto.RecommendationSummaryResponse;
 import com.wangnyeon.domain.recommendations.dto.StoreResponse;
 import com.wangnyeon.domain.recommendations.service.RecommendationService;
+import com.wangnyeon.global.exception.ErrorCode;
+import com.wangnyeon.global.exception.WangNyeonException;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -105,5 +108,24 @@ class RecommendationControllerTest {
                   ]
                 }
                 """);
+    }
+
+    @Test
+    void 연도가_없으면_400을_JSON으로_반환한다() {
+        assertThat(mvc.get().uri("/recommendations"))
+            .hasStatus(HttpStatus.BAD_REQUEST)
+            .bodyJson()
+            .extractingPath("$.code").isEqualTo("INVALID_INPUT");
+    }
+
+    @Test
+    void 없는_추천이면_404를_JSON으로_반환한다() {
+        given(recommendationService.getRecommendation("nope", 2010))
+            .willThrow(new WangNyeonException(ErrorCode.NOT_FOUND));
+
+        assertThat(mvc.get().uri("/recommendations/{recommendationId}", "nope").param("year", "2010"))
+            .hasStatus(HttpStatus.NOT_FOUND)
+            .bodyJson()
+            .extractingPath("$.code").isEqualTo("NOT_FOUND");
     }
 }
