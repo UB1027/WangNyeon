@@ -2,7 +2,6 @@ package com.wangnyeon.domain.years.service;
 
 import com.wangnyeon.domain.years.config.YearProperties;
 import com.wangnyeon.domain.years.dto.YearRangeResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -17,7 +16,7 @@ public class YearService {
         int currentYear = Year.now(clock).getValue();
         if (properties.min() > currentYear) {
             throw new IllegalStateException(
-                    "wangnyeon.years.min(" + properties.min() + ")이 올해(" + currentYear + ")보다 큽니다.");
+                "wangnyeon.years.min(" + properties.min() + ")이 올해(" + currentYear + ")보다 큽니다.");
         }
         this.minYear = properties.min();
         this.clock = clock;
