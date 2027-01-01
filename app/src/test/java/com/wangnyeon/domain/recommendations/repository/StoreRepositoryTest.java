@@ -114,4 +114,13 @@ class StoreRepositoryTest {
             .param("closedOn", closedOn == null ? null : LocalDate.parse(closedOn))
             .update();
     }
+
+    @Test
+    void 법인_표기를_빼고_이름을_맞춘다() {
+        long placeId = insertPlace("왕년테스트시 라동 4", null);
+        insertStore("WN-TEST-6", placeId, "(주)왕년테스트식당", "2010-01-01", null);
+
+        assertThat(storeRepository.findOpenStoresByNames(List.of("왕년테스트식당")))
+            .containsKey("왕년테스트식당");
+    }
 }
