@@ -16,7 +16,6 @@ public record RecommendationDetailResponse(
     Long placeId,
     StoreResponse currentStore,
     List<StoreResponse> thenStores,
-    String message,
-    List<StoreResponse> placeHistory
+    String message
 ) {
 }

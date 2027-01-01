@@ -84,7 +84,7 @@ class RecommendationControllerTest {
     void 고른_해의_추천_상세를_반환한다() {
         given(recommendationService.getRecommendation("cafe", 2010)).willReturn(new RecommendationDetailResponse(
             "cafe", "카페 충장", 3, 1.3, List.of("ChatGPT", "Gemini", "Claude"), 2010, MEASURED_WEEK, 3,
-            MatchStatus.DIFFERENT_STORE, 10L, CURRENT, List.of(OLD), MESSAGE, List.of(OLD, CURRENT)));
+            MatchStatus.DIFFERENT_STORE, 10L, CURRENT, List.of(OLD), MESSAGE));
 
         assertThat(mvc.get().uri("/recommendations/{recommendationId}", "cafe").param("year", "2010"))
             .hasStatusOk()
@@ -105,11 +105,7 @@ class RecommendationControllerTest {
                   "thenStores": [
                     {"name": "충장다방", "address": "광주 동구 충장로 1", "openedOn": "1995-03-01", "closedOn": "2012-06-30"}
                   ],
-                  "message": "AI 추천 맛집 '카페 충장', 2010년에 '충장다방' 있던 자리야. (광주 동구 충장로 1)",
-                  "placeHistory": [
-                    {"name": "충장다방", "address": "광주 동구 충장로 1", "openedOn": "1995-03-01", "closedOn": "2012-06-30"},
-                    {"name": "Cafe 충장", "address": "광주 동구 충장로 1", "openedOn": "2012-09-01", "closedOn": null}
-                  ]
+                  "message": "AI 추천 맛집 '카페 충장', 2010년에 '충장다방' 있던 자리야. (광주 동구 충장로 1)"
                 }
                 """);
     }

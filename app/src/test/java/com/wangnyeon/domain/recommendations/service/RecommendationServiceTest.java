@@ -136,7 +136,7 @@ class RecommendationServiceTest {
     }
 
     @Test
-    void 상세는_꼽은_AI와_그_자리_이력을_함께_돌려준다() {
+    void 상세는_꼽은_AI와_자리_id를_함께_돌려준다() {
         given(aiPickReader.read()).willReturn(new AiPicks(MEASURED_WEEK, 3, List.of(CAFE, BAKERY)));
         given(storeRepository.findOpenStoresByNames(List.of("카페 충장")))
             .willReturn(Map.of("카페 충장", List.of(CURRENT_CAFE)));
@@ -150,8 +150,7 @@ class RecommendationServiceTest {
         assertThat(response.year()).isEqualTo(2020);
         assertThat(response.status()).isEqualTo(MatchStatus.SAME_STORE);
         assertThat(response.thenStores()).containsExactly(StoreResponse.from(CURRENT_CAFE));
-        assertThat(response.placeHistory())
-            .containsExactly(StoreResponse.from(OLD_CAFE_PLACE), StoreResponse.from(CURRENT_CAFE));
+        assertThat(response.placeId()).isEqualTo(10L);
     }
 
     @Test
