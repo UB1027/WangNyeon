@@ -1,5 +1,6 @@
 package com.wangnyeon.domain.years.service;
 
+import com.wangnyeon.domain.years.config.YearProperties;
 import com.wangnyeon.domain.years.dto.YearRangeResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -12,8 +13,13 @@ public class YearService {
     private final int minYear;
     private final Clock clock;
 
-    YearService(@Value("${wangnyeon.years.min}") int minYear, Clock clock) {
-        this.minYear = minYear;
+    public YearService(YearProperties properties, Clock clock) {
+        int currentYear = Year.now(clock).getValue();
+        if (properties.min() > currentYear) {
+            throw new IllegalStateException(
+                    "wangnyeon.years.min(" + properties.min() + ")이 올해(" + currentYear + ")보다 큽니다.");
+        }
+        this.minYear = properties.min();
         this.clock = clock;
     }
 
