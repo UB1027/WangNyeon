@@ -46,6 +46,8 @@ public class AiPickReader {
     private final Clock clock;
 
     private volatile Cached cached;
+    private volatile Instant retryAt = Instant.MIN;
+
 
     public AiPickReader(GenRankClient client, GenRankProperties properties, Clock clock) {
         this.client = client;
@@ -55,14 +57,21 @@ public class AiPickReader {
 
     public AiPicks read() {
         Cached current = cached;
-        if (current != null && current.isFresh(clock.instant())) {
+        Instant now = clock.instant();
+        if (current != null && current.isFresh(now)) {
             return current.picks();
+        }
+        if (current == null && now.isBefore(retryAt)) {
+            throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE);
         }
         synchronized (this) {
             current = cached;
-            Instant now = clock.instant();
+            now = clock.instant();
             if (current != null && current.isFresh(now)) {
                 return current.picks();
+            }
+            if (current == null && now.isBefore(retryAt)) {
+                throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE);
             }
             try {
                 AiPicks fresh = fetch();
@@ -70,6 +79,7 @@ public class AiPickReader {
                 return fresh;
             } catch (RuntimeException e) {
                 if (current == null) {
+                    retryAt = now.plus(properties.failureBackoff());
                     throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE, e);
                 }
                 log.warn("GenRank 갱신 실패, {}주 측정 목록을 계속 씁니다: {}", current.picks().measuredWeek(), e.getMessage());
