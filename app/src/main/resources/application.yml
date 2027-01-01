@@ -11,6 +11,18 @@ spring:
 wangnyeon:
   years:
     min: 1990
+  genrank:
+    base-url: https://www.genrank.com/api/v2
+    api-key: ${GENRANK_KEY:}
+    language: ko
+    region-id: gwangju
+    question-slugs:
+      - places-dining--gwangju
+    limit: 10
+    cache-ttl: 6h
+    failure-backoff: 1m
+    connect-timeout: 2s
+    read-timeout: 5s
 
 management:
   endpoints:
