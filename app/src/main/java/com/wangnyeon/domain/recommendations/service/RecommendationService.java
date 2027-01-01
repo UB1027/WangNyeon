@@ -61,6 +61,7 @@ public class RecommendationService {
             aiPicks.measuredWeek(),
             aiPicks.modelCount(),
             resolved.status(),
+            resolved.current() == null ? null : resolved.current().placeId(),
             toStoreResponse(resolved.current()),
             toStoreResponses(resolved.thenStores()),
             resolved.message(),
@@ -120,6 +121,7 @@ public class RecommendationService {
             pick.mentionCount(),
             roundRank(pick.averageRank()),
             resolved.status(),
+            resolved.current() == null ? null : resolved.current().placeId(),
             toStoreResponse(resolved.current()),
             toStoreResponses(resolved.thenStores()),
             resolved.message()

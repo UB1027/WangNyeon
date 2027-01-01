@@ -38,8 +38,8 @@ class RecommendationControllerTest {
     @Test
     void 고른_해의_추천_목록을_반환한다() {
         given(recommendationService.getRecommendations(2010)).willReturn(new RecommendationListResponse(2010, MEASURED_WEEK, 3, List.of(
-            new RecommendationSummaryResponse("cafe", "카페 충장", 3, 1.3, MatchStatus.DIFFERENT_STORE, CURRENT, List.of(OLD), MESSAGE),
-            new RecommendationSummaryResponse("bakery", "궁전제과", 2, 2.0, MatchStatus.AMBIGUOUS, null, List.of(), null)
+            new RecommendationSummaryResponse("cafe", "카페 충장", 3, 1.3, MatchStatus.DIFFERENT_STORE, 10L, CURRENT, List.of(OLD), MESSAGE),
+            new RecommendationSummaryResponse("bakery", "궁전제과", 2, 2.0, MatchStatus.AMBIGUOUS, null, null, List.of(), null)
         )));
 
         assertThat(mvc.get().uri("/recommendations").param("year", "2010"))
@@ -57,6 +57,7 @@ class RecommendationControllerTest {
                       "mentionCount": 3,
                       "averageRank": 1.3,
                       "status": "DIFFERENT_STORE",
+                      "placeId": 10,
                       "currentStore": {"name": "Cafe 충장", "address": "광주 동구 충장로 1", "openedOn": "2012-09-01", "closedOn": null},
                       "thenStores": [
                         {"name": "충장다방", "address": "광주 동구 충장로 1", "openedOn": "1995-03-01", "closedOn": "2012-06-30"}
@@ -69,6 +70,7 @@ class RecommendationControllerTest {
                       "mentionCount": 2,
                       "averageRank": 2.0,
                       "status": "AMBIGUOUS",
+                      "placeId": null,
                       "currentStore": null,
                       "thenStores": [],
                       "message": null
@@ -82,7 +84,7 @@ class RecommendationControllerTest {
     void 고른_해의_추천_상세를_반환한다() {
         given(recommendationService.getRecommendation("cafe", 2010)).willReturn(new RecommendationDetailResponse(
             "cafe", "카페 충장", 3, 1.3, List.of("ChatGPT", "Gemini", "Claude"), 2010, MEASURED_WEEK, 3,
-            MatchStatus.DIFFERENT_STORE, CURRENT, List.of(OLD), MESSAGE, List.of(OLD, CURRENT)));
+            MatchStatus.DIFFERENT_STORE, 10L, CURRENT, List.of(OLD), MESSAGE, List.of(OLD, CURRENT)));
 
         assertThat(mvc.get().uri("/recommendations/{recommendationId}", "cafe").param("year", "2010"))
             .hasStatusOk()
@@ -98,6 +100,7 @@ class RecommendationControllerTest {
                   "measuredWeek": "2026-12-28",
                   "modelCount": 3,
                   "status": "DIFFERENT_STORE",
+                  "placeId": 10,
                   "currentStore": {"name": "Cafe 충장", "address": "광주 동구 충장로 1", "openedOn": "2012-09-01", "closedOn": null},
                   "thenStores": [
                     {"name": "충장다방", "address": "광주 동구 충장로 1", "openedOn": "1995-03-01", "closedOn": "2012-06-30"}

@@ -13,6 +13,7 @@ public record RecommendationDetailResponse(
     LocalDate measuredWeek,
     int modelCount,
     MatchStatus status,
+    Long placeId,
     StoreResponse currentStore,
     List<StoreResponse> thenStores,
     String message,
