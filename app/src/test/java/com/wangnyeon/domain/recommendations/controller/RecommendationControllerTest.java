@@ -19,6 +19,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.web.server.ResponseStatusException;
 
 @WebMvcTest(RecommendationController.class)
 class RecommendationControllerTest {
@@ -127,5 +128,24 @@ class RecommendationControllerTest {
             .hasStatus(HttpStatus.NOT_FOUND)
             .bodyJson()
             .extractingPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void 예상하지_못한_오류는_500을_JSON으로_반환한다() {
+        given(recommendationService.getRecommendations(2010)).willThrow(new IllegalStateException("boom"));
+
+        assertThat(mvc.get().uri("/recommendations").param("year", "2010"))
+            .hasStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+            .bodyJson()
+            .extractingPath("$.code").isEqualTo("INTERNAL_ERROR");
+    }
+
+    @Test
+    void 상태가_정해진_Spring_예외는_그_상태를_유지한다() {
+        given(recommendationService.getRecommendations(2010))
+            .willThrow(new ResponseStatusException(HttpStatus.CONFLICT));
+
+        assertThat(mvc.get().uri("/recommendations").param("year", "2010"))
+            .hasStatus(HttpStatus.CONFLICT);
     }
 }

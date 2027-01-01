@@ -7,6 +7,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,6 +41,19 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleBadRequest(Exception e) {
         log.warn("[INVALID_INPUT] {}", e.getMessage());
         return problem(ErrorCode.INVALID_INPUT);
+    }
+
+    // 위에서 처리하지 않은 예외. Boot 기본 오류 응답은 ProblemDetail이 아니라서 형식을 맞춘다.
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpected(Exception e) {
+        if (e instanceof ErrorResponse errorResponse) {
+            // ResponseStatusException처럼 Spring이 상태를 정해 둔 예외는 그 상태를 그대로 쓴다.
+            return ResponseEntity.status(errorResponse.getStatusCode())
+                .headers(errorResponse.getHeaders())
+                .body(errorResponse.getBody());
+        }
+        log.error("[INTERNAL_ERROR] {}", e.getMessage(), e);
+        return problem(ErrorCode.INTERNAL_ERROR);
     }
 
     private static ResponseEntity<ProblemDetail> problem(ErrorCode code) {
