@@ -1,4 +1,12 @@
 package com.wangnyeon.domain.recommendations.dto;
 
-public record RecommendationListResponse() {
+import java.time.LocalDate;
+import java.util.List;
+
+public record RecommendationListResponse(
+    int year,
+    LocalDate measuredWeek,
+    int modelCount,
+    List<RecommendationSummaryResponse> recommendations
+) {
 }

@@ -1,4 +1,15 @@
 package com.wangnyeon.domain.recommendations.dto;
 
-public record RecommendationSummaryResponse() {
+import java.util.List;
+
+public record RecommendationSummaryResponse(
+    String id,
+    String name,
+    int mentionCount,
+    double averageRank,
+    MatchStatus status,
+    StoreResponse currentStore,
+    List<StoreResponse> thenStores,
+    String message
+) {
 }
