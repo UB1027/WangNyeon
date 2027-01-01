@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * GenRank 답변을 모아 추천 가게 목록으로 만든다.
@@ -47,7 +48,7 @@ public class AiPickReader {
 
     private volatile Cached cached;
     private volatile Instant retryAt = Instant.MIN;
-
+    private final ReentrantLock refreshLock = new ReentrantLock();
 
     public AiPickReader(GenRankClient client, GenRankProperties properties, Clock clock) {
         this.client = client;
@@ -64,28 +65,41 @@ public class AiPickReader {
         if (current == null && now.isBefore(retryAt)) {
             throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE);
         }
-        synchronized (this) {
-            current = cached;
-            now = clock.instant();
-            if (current != null && current.isFresh(now)) {
-                return current.picks();
+        if (current == null) {
+            // 돌려줄 목록이 없으니 첫 조회는 기다린다.
+            refreshLock.lock();
+        } else if (!refreshLock.tryLock()) {
+            // 다른 요청이 갱신 중이면 기다리지 않고 가진 목록을 돌려준다.
+            return current.picks();
+        }
+        try {
+            return refresh();
+        } finally {
+            refreshLock.unlock();
+        }
+    }
+
+    private AiPicks refresh() {
+        Cached current = cached;
+        Instant now = clock.instant();
+        if (current != null && current.isFresh(now)) {
+            return current.picks();
+        }
+        if (current == null && now.isBefore(retryAt)) {
+            throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE);
+        }
+        try {
+            AiPicks fresh = fetch();
+            cached = new Cached(fresh, now.plus(properties.cacheTtl()));
+            return fresh;
+        } catch (RuntimeException e) {
+            if (current == null) {
+                retryAt = now.plus(properties.failureBackoff());
+                throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE, e);
             }
-            if (current == null && now.isBefore(retryAt)) {
-                throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE);
-            }
-            try {
-                AiPicks fresh = fetch();
-                cached = new Cached(fresh, now.plus(properties.cacheTtl()));
-                return fresh;
-            } catch (RuntimeException e) {
-                if (current == null) {
-                    retryAt = now.plus(properties.failureBackoff());
-                    throw new WangNyeonException(ErrorCode.EXTERNAL_API_UNAVAILABLE, e);
-                }
-                log.warn("GenRank 갱신 실패, {}주 측정 목록을 계속 씁니다: {}", current.picks().measuredWeek(), e.getMessage());
-                cached = new Cached(current.picks(), now.plus(properties.failureBackoff()));
-                return current.picks();
-            }
+            log.warn("GenRank 갱신 실패, {}주 측정 목록을 계속 씁니다: {}", current.picks().measuredWeek(), e.getMessage());
+            cached = new Cached(current.picks(), now.plus(properties.failureBackoff()));
+            return current.picks();
         }
     }
 
