@@ -40,7 +40,7 @@ class RecommendationServiceTest {
     private static final AiPick UNKNOWN = new AiPick("unknown", "없는가게", 1, 5.0, List.of("Claude"));
 
     private static final StoreRow OLD_CAFE_PLACE = store(1, 10, "충장다방", "1995-03-01", "2012-06-30");
-    private static final StoreRow CURRENT_CAFE = store(2, 10, "Cafe 충장", "2012-09-01", null);
+    private static final StoreRow CURRENT_CAFE = store(2, 10, "카페충장", "2012-09-01", null);
     private static final StoreRow BAKERY_A = store(3, 20, "궁전제과", "2000-01-01", null);
     private static final StoreRow BAKERY_B = store(4, 30, "궁전 제과", "2003-01-01", null);
 
@@ -92,7 +92,7 @@ class RecommendationServiceTest {
 
     @Test
     void 같은_자리에_같은_이름_영업_기록이_여럿이면_위치를_정한다() {
-        StoreRow duplicate = store(5, 10, "Cafe 충장", "2013-01-01", null);
+        StoreRow duplicate = store(5, 10, "카페충장", "2013-01-01", null);
         given(aiPickReader.read()).willReturn(new AiPicks(MEASURED_WEEK, 3, List.of(CAFE)));
         given(storeRepository.findOpenStoresByNames(any())).willReturn(Map.of("카페 충장", List.of(CURRENT_CAFE, duplicate)));
         given(storeRepository.findStoresByPlaceIds(Set.of(10L)))
