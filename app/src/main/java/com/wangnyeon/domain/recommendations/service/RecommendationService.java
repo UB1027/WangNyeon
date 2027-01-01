@@ -61,7 +61,7 @@ public class RecommendationService {
             aiPicks.measuredWeek(),
             aiPicks.modelCount(),
             resolved.status(),
-            resolved.current() == null ? null : resolved.current().placeId(),
+            resolved.placeId(),
             toStoreResponse(resolved.current()),
             toStoreResponses(resolved.thenStores()),
             resolved.message(),
@@ -121,7 +121,7 @@ public class RecommendationService {
             pick.mentionCount(),
             roundRank(pick.averageRank()),
             resolved.status(),
-            resolved.current() == null ? null : resolved.current().placeId(),
+            resolved.placeId(),
             toStoreResponse(resolved.current()),
             toStoreResponses(resolved.thenStores()),
             resolved.message()
@@ -162,6 +162,10 @@ public class RecommendationService {
 
         static Resolved unlocated(AiPick pick, MatchStatus status) {
             return new Resolved(pick, status, null, List.of(), List.of(), null);
+        }
+
+        Long placeId() {
+            return current == null ? null : current.placeId();
         }
     }
 }
