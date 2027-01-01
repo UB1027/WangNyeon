@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class WangnyeonApplication {
 
     public static void main(String[] args) {
-		SpringApplication.run(WangnyeonApplication.class, args);
-	}
+        SpringApplication.run(WangnyeonApplication.class, args);
+    }
 
 }
