@@ -32,7 +32,7 @@ public class GenRankClientConfig {
         return builder.build();
     }
 
-    public static void applyDefaults(RestClient.Builder builder, GenRankProperties properties) {
+    private static void applyDefaults(RestClient.Builder builder, GenRankProperties properties) {
         builder.baseUrl(properties.baseUrl())
             .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
         if (properties.hasApiKey()) {
