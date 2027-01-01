@@ -8,6 +8,7 @@ public record RecommendationSummaryResponse(
     int mentionCount,
     double averageRank,
     MatchStatus status,
+    Long placeId,
     StoreResponse currentStore,
     List<StoreResponse> thenStores,
     String message
