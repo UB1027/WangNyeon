@@ -8,6 +8,10 @@ spring:
     username: ${DB_USERNAME:wangnyeon}
     password: ${DB_PASSWORD}
 
+wangnyeon:
+  years:
+    min: 1990
+
 management:
   endpoints:
     web:

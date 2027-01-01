@@ -1,4 +1,7 @@
 package com.wangnyeon.domain.years.dto;
 
-public record YearRangeResponse() {
+public record YearRangeResponse(
+        int minYear,
+        int maxYear
+) {
 }
