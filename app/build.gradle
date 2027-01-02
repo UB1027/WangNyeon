@@ -40,3 +40,55 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// ---- 화면 스크립트 (TypeScript) ----
+// app/frontend에서 npm으로 타입 검사와 번들을 하고, 결과(build/generated/frontend)를 정적 리소스에 넣는다.
+// 빌드하는 곳(로컬, CI)에 Node 22.18 이상이 있어야 한다. 버전은 frontend/.nvmrc에 적어 두었다.
+def frontendDir = layout.projectDirectory.dir('frontend')
+def frontendOut = layout.buildDirectory.dir('generated/frontend')
+def npm = System.getProperty('os.name').toLowerCase().contains('windows') ? 'npm.cmd' : 'npm'
+def frontendSources = files(
+    frontendDir.dir('src'),
+    frontendDir.file('build.ts'),
+    frontendDir.file('tsconfig.json'),
+    frontendDir.file('package.json'),
+)
+
+def npmCi = tasks.register('npmCi', Exec) {
+    group = 'frontend'
+    description = 'package-lock.json에 적힌 그대로 화면 스크립트 의존성을 설치한다.'
+    workingDir = frontendDir
+    commandLine npm, 'ci', '--no-audit', '--no-fund'
+    inputs.file(frontendDir.file('package-lock.json'))
+    outputs.dir(frontendDir.dir('node_modules'))
+}
+
+def frontendBuild = tasks.register('frontendBuild', Exec) {
+    group = 'frontend'
+    description = 'TypeScript를 한 파일로 묶어 /js/wangnyeon.js로 만든다.'
+    dependsOn npmCi
+    workingDir = frontendDir
+    // 의존성 버전(esbuild 등)이 바뀌면 다시 묶는다. node_modules 대신 lock 파일을 입력으로 본다.
+    inputs.files(frontendSources, frontendDir.file('package-lock.json'))
+    outputs.dir(frontendOut)
+    commandLine npm, 'run', 'build', '--', "--outdir=${frontendOut.get().dir('static/js').asFile.absolutePath}"
+}
+
+def frontendCheck = tasks.register('frontendCheck', Exec) {
+    group = 'verification'
+    description = 'tsc 타입 검사와 node --test 단위 테스트를 돌린다.'
+    dependsOn npmCi
+    workingDir = frontendDir
+    inputs.files(frontendSources, frontendDir.dir('test'), frontendDir.file('package-lock.json'))
+    def stamp = layout.buildDirectory.file('frontend-check.stamp')
+    outputs.file(stamp)
+    commandLine npm, 'run', 'check'
+    doLast { stamp.get().asFile.text = 'ok\n' }
+}
+
+// 태스크를 srcDir로 넘기면 processResources가 frontendBuild를 먼저 돌린다.
+sourceSets.main.resources.srcDir(frontendBuild)
+
+tasks.named('check') {
+    dependsOn frontendCheck
+}

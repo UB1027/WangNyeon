@@ -3,6 +3,10 @@ spring:
     import: optional:file:../infra/.env[.properties]
   thymeleaf:
     cache: false
+  web:
+    resources:
+      # `npm run watch`가 쓰는 곳을 먼저 본다. 스크립트를 고치고 새로고침만 하면 된다. 없으면 classpath로 넘어간다.
+      static-locations: file:build/generated/frontend/static/, classpath:/static/
 
 management:
   endpoint:

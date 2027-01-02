@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>왕년 · 광주를 떠난 해로 보는 AI 추천 맛집</title>
+    <meta name="description" content="광주를 떠난 해를 고르면, 지금 AI가 추천하는 맛집을 그해 그 자리에 있던 가게로 알려 드려요.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="왕년">
+    <meta property="og:title" th:content="${share != null} ? |왕년 · ${share.year}년의 광주로 말하면| : '왕년 · 광주를 떠난 해로 보는 AI 추천 맛집'" content="왕년">
+    <meta property="og:description" th:content="${share != null} ? ${share.message} : '광주를 떠난 해를 고르면, 지금 AI가 추천하는 맛집을 그해 그 자리에 있던 가게로 알려 드려요.'" content="">
+    <meta name="theme-color" content="#FFEBAE">
+    <link rel="preload" th:href="@{/fonts/NanumSquareRoundB.woff2}" href="/fonts/NanumSquareRoundB.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/wangnyeon.css}" href="/css/wangnyeon.css">
+    <script type="module" th:src="@{/js/wangnyeon.js}" src="/js/wangnyeon.js"></script>
+</head>
+<body th:attr="data-min-year=${minYear},data-max-year=${maxYear},data-initial-year=${initialYear},data-may-sites-url=@{/data/may-sites.json}">
+<div class="page">
+    <header class="top container">
+        <a class="logo" th:href="@{/}" href="/">왕년</a>
+        <nav class="top__nav" aria-label="바로 가기">
+            <a href="#picks">AI 추천 맛집</a>
+            <a href="#may">오월의 자리</a>
+        </nav>
+        <a class="source-chip" href="https://www.genrank.com" rel="noopener">출처 <b>GenRank.com</b></a>
+    </header>
+
+    <div class="container" th:if="${share != null}">
+        <aside class="share-banner" id="share-banner" aria-label="친구가 보낸 문장">
+            <div class="share-banner__body">
+                <span class="share-banner__label" th:text="|친구가 보낸 문장 · ${share.year}년 기준|">친구가 보낸 문장</span>
+                <p class="share-banner__text" th:text="${share.message}">공유된 문장</p>
+            </div>
+            <a class="btn btn--ghost" href="#picks">아래에서 직접 골라 보기</a>
+            <button class="icon-btn" type="button" id="share-close" aria-label="닫기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </aside>
+    </div>
+
+    <section class="hero container" id="top">
+        <div class="hero__copy">
+            <h1>광주를 떠난 게<br>몇 년이었어요?</h1>
+            <p>지금 AI가 추천하는 맛집을, 그해 그 자리에 있던 가게로 알려 드릴게요. 문장은 그대로 단톡방에 보내면 돼요.</p>
+        </div>
+        <div class="year-card">
+            <div class="year-card__head">
+                <span class="year-card__title" id="year-label">떠난 해</span>
+                <span class="pill" id="year-ago"></span>
+            </div>
+            <div class="year-card__control">
+                <button class="step-btn" type="button" id="year-prev" aria-label="이전 해">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                </button>
+                <output class="year-card__value" id="year-value" for="year-range" aria-live="polite" th:text="${initialYear}">2010</output>
+                <button class="step-btn" type="button" id="year-next" aria-label="다음 해">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+            </div>
+            <input class="year-card__range" type="range" id="year-range" aria-labelledby="year-label"
+                   th:min="${minYear}" th:max="${maxYear}" th:value="${initialYear}" step="1">
+            <div class="year-card__ticks" aria-hidden="true">
+                <span th:text="${minYear}">1990</span><span th:text="${maxYear}">2027</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="sheets container">
+        <section class="sheet" id="picks" aria-labelledby="picks-title">
+            <div class="sheet__head">
+                <div>
+                    <h2 id="picks-title"><span data-year></span>년의 광주로 말하면</h2>
+                    <p class="muted" id="picks-meta">AI 추천을 불러오고 있어요.</p>
+                </div>
+                <dl class="counts" id="picks-counts" hidden>
+                    <div class="counts__item counts__item--diff"><dt>그때는 다른 가게</dt><dd id="count-diff">0</dd></div>
+                    <div class="counts__item counts__item--same"><dt>그대로</dt><dd id="count-same">0</dd></div>
+                    <div class="counts__item counts__item--none"><dt>기록 없음</dt><dd id="count-none">0</dd></div>
+                </dl>
+            </div>
+            <div class="status" id="picks-status" role="status"></div>
+            <ol class="picks" id="picks-list"></ol>
+            <p class="muted small" id="picks-unlocated" hidden></p>
+        </section>
+
+        <section class="sheet" id="may" aria-labelledby="may-title">
+            <div class="sheet__head sheet__head--stack">
+                <span class="eyebrow">1980년 5월</span>
+                <h2 id="may-title">오월의 자리</h2>
+                <p class="muted">5·18 사적지와 같은 동에 있는 AI 추천 가게, 그리고 <span data-year></span>년에 그 가게 자리에 있던 곳이에요.</p>
+            </div>
+            <div class="sites" id="may-list"></div>
+            <p class="muted small">사적지 · 광주광역시(현 전남광주통합특별시) 5·18 사적지 지정 현황. 같은 동인지는 가게의 지번 주소로 판단해요.</p>
+        </section>
+    </main>
+
+    <footer class="footer container">
+        <span>출처 <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> · 가게 이력 행정안전부 인허가 데이터</span>
+        <span>같은 지번 주소의 음식점 인허가 기록으로 맞췄어요</span>
+    </footer>
+</div>
+</body>
+</html>

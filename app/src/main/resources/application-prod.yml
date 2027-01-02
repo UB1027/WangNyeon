@@ -1,3 +1,18 @@
+spring:
+  web:
+    resources:
+      # 정적 파일 주소에 내용 해시를 붙인다(/js/wangnyeon-3f2a….js). Thymeleaf @{…} 링크와 CSS 안 url()은 Spring이 알아서 바꾼다.
+      # 내용이 바뀌면 주소도 바뀌니 브라우저 캐시를 길게 둬도 새 배포가 바로 보인다.
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /**
+      cache:
+        cachecontrol:
+          max-age: 365d
+          cache-public: true
+
 server:
   forward-headers-strategy: framework
 
