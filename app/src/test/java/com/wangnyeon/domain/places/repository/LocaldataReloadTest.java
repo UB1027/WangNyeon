@@ -122,6 +122,47 @@ class LocaldataReloadTest {
         assertThat(closedOn("WN-RELOAD-1")).isEqualTo(LocalDate.of(2012, 6, 30));
         assertThat(managementNosAt(placeId)).containsExactly("WN-RELOAD-1");
     }
+
+    @Test
+    void 컬럼_길이를_넘는_기록은_건너뛰고_나머지는_넣는다() {
+        stage("WN-RELOAD-1", LOT_A, null, "왕년테스트다방", "1995-03-01", null);
+        stage("WN-RELOAD-LONG-NAME", LOT_B, null, "가".repeat(201), "2000-01-01", null);
+        stage("WN-RELOAD-LONG-ROAD", LOT_B, "가".repeat(201), "왕년테스트긴도로명", "2000-01-01", null);
+        stage("WN-RELOAD-" + "9".repeat(41), LOT_B, null, "왕년테스트긴관리번호", "2000-01-01", null);
+
+        reload();
+
+        assertThat(count("SELECT count(*) FROM store WHERE management_no LIKE 'WN-RELOAD-%'")).isEqualTo(1);
+        assertThat(placeExists(LOT_B)).isFalse();
+    }
+
+    @Test
+    void 같은_적재에서_관리번호의_예전_주소로는_자리를_만들지_않는다() {
+        stage("WN-RELOAD-1", LOT_A, null, "왕년테스트다방", "1995-03-01", null);
+        stage("WN-RELOAD-1", LOT_B, null, "왕년테스트다방", "1995-03-01", null);
+
+        reload();
+
+        assertThat(placeExists(LOT_A)).isFalse();
+        assertThat(managementNosAt(placeId(LOT_B))).containsExactly("WN-RELOAD-1");
+    }
+
+    @Test
+    void 가게_주소가_바뀌면_새_자리로_옮기고_원래_자리는_남긴다() {
+        stage("WN-RELOAD-1", LOT_A, null, "왕년테스트다방", "1995-03-01", null);
+        reload();
+        long storeId = storeId("WN-RELOAD-1");
+        long oldPlaceId = placeId(LOT_A);
+
+        stage("WN-RELOAD-1", LOT_B, null, "왕년테스트다방", "1995-03-01", null);
+        reload();
+
+        assertThat(storeId("WN-RELOAD-1")).isEqualTo(storeId);
+        assertThat(managementNosAt(placeId(LOT_B))).containsExactly("WN-RELOAD-1");
+        assertThat(placeId(LOT_A)).isEqualTo(oldPlaceId);
+        assertThat(managementNosAt(oldPlaceId)).isEmpty();
+    }
+
     // TRUNCATE가 실패하면 트랜잭션이 중단되므로 테스트마다 한 문장만 실행한다.
     // place만 TRUNCATE하면 외래 키 검사에서 먼저 실패하므로 store와 함께 비운다.
     @Test
