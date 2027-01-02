@@ -41,6 +41,15 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+// 배포 이미지(Dockerfile)가 이 이름으로 가져간다. 실행할 수 없는 -plain.jar는 만들지 않는다.
+tasks.named('bootJar') {
+    archiveFileName = 'wangnyeon.jar'
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
 // ---- 화면 스크립트 (TypeScript) ----
 // app/frontend에서 npm으로 타입 검사와 번들을 하고, 결과(build/generated/frontend)를 정적 리소스에 넣는다.
 // 빌드하는 곳(로컬, CI)에 Node 22.18 이상이 있어야 한다. 버전은 frontend/.nvmrc에 적어 두었다.
@@ -48,10 +57,10 @@ def frontendDir = layout.projectDirectory.dir('frontend')
 def frontendOut = layout.buildDirectory.dir('generated/frontend')
 def npm = System.getProperty('os.name').toLowerCase().contains('windows') ? 'npm.cmd' : 'npm'
 def frontendSources = files(
-    frontendDir.dir('src'),
-    frontendDir.file('build.ts'),
-    frontendDir.file('tsconfig.json'),
-    frontendDir.file('package.json'),
+        frontendDir.dir('src'),
+        frontendDir.file('build.ts'),
+        frontendDir.file('tsconfig.json'),
+        frontendDir.file('package.json'),
 )
 
 def npmCi = tasks.register('npmCi', Exec) {
