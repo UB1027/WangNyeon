@@ -34,7 +34,7 @@ public class ShareService {
     public CreatedShare create(String recommendationId, int year) {
         // 연도 범위와 추천 id 검증은 추천 조회가 한다.
         RecommendationDetailResponse detail = recommendationService.getRecommendation(recommendationId, year);
-        if (detail.message() == null) {
+        if (!detail.status().isLocated()) {
             // 위치를 정하지 못한 추천(AMBIGUOUS, UNMATCHED)은 보낼 문장이 없다.
             throw new WangNyeonException(ErrorCode.NOT_SHAREABLE);
         }
