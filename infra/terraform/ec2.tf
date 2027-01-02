@@ -58,10 +58,10 @@ resource "aws_instance" "app" {
     http_tokens = "required"
   }
 
-  user_data = templatefile("${path.module}/user-data.sh.tftpl", {
+  user_data = replace(templatefile("${path.module}/user-data.sh.tftpl", {
     bucket = var.bucket_name
     region = var.region
-  })
+  }), "\r\n", "\n")
 
   lifecycle {
     ignore_changes  = [ami, user_data]
