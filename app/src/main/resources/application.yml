@@ -33,8 +33,11 @@ management:
     health:
       probes:
         enabled: true
+        # 관리 포트(8081)와 별개로 앱 포트(8080)에도 /livez, /readyz를 연다. 요청을 실제로 받는 포트가 응답하는지 그 포트에서 본다.
         add-additional-paths: true
       group:
         readiness:
+          # 모든 API가 DB를 쓰므로 DB가 끊기면 트래픽을 받지 않는다.
+          # liveness에는 넣지 않는다. 재시작해도 DB는 살아나지 않고, 재시작만 반복된다.
           include: readinessState, db
       show-details: never
