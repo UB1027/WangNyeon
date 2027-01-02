@@ -6,8 +6,10 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,10 +34,13 @@ public class ApiExceptionHandler {
         return problem(code);
     }
 
+    // 요청 본문이 JSON이 아니거나 타입이 맞지 않으면 HttpMessageNotReadableException, @Valid 위반은 MethodArgumentNotValidException이다.
     @ExceptionHandler({
         MethodArgumentTypeMismatchException.class,
         MissingServletRequestParameterException.class,
         HandlerMethodValidationException.class,
+        MethodArgumentNotValidException.class,
+        HttpMessageNotReadableException.class,
         BindException.class
     })
     public ResponseEntity<ProblemDetail> handleBadRequest(Exception e) {
