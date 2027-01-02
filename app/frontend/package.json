@@ -1,0 +1,21 @@
+{
+  "name": "wangnyeon-frontend",
+  "private": true,
+  "type": "module",
+  "description": "왕년 화면 스크립트. Gradle이 빌드해서 Spring 정적 리소스(/js)로 넣는다.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "watch": "node build.ts --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
