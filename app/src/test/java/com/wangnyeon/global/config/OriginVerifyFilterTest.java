@@ -53,6 +53,21 @@ class OriginVerifyFilterTest {
     }
 
     @Test
+    void CloudFront를_거쳐_온_프로브_요청은_404를_준다() throws Exception {
+        for (String path : new String[] {"/livez", "/readyz"}) {
+            MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
+            request.addHeader(OriginVerifyFilter.HEADER, "s3cret");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            MockFilterChain chain = new MockFilterChain();
+
+            filter.doFilter(request, response, chain);
+
+            assertThat(response.getStatus()).isEqualTo(404);
+            assertThat(chain.getRequest()).isNull();
+        }
+    }
+
+    @Test
     void 비밀값이_비어_있으면_시작하지_않는다() {
         assertThatThrownBy(() -> new OriginVerifyFilter(" "))
             .isInstanceOf(IllegalStateException.class);

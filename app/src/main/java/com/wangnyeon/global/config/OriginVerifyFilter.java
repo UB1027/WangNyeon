@@ -31,14 +31,19 @@ public class OriginVerifyFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return PROBE_PATHS.contains(request.getRequestURI());
-    }
-
-    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws ServletException, IOException {
         String header = request.getHeader(HEADER);
+        if (PROBE_PATHS.contains(request.getRequestURI())) {
+            // 프로브는 서버 안(deploy.sh의 curl localhost)에서만 부른다. 비밀 헤더가 붙어 있으면 CloudFront를 거쳐
+            // 밖에서 온 요청이라 숨긴다. CloudFront는 사용자가 같은 이름의 헤더를 보내도 자기 값으로 덮어쓴다.
+            if (header != null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            chain.doFilter(request, response);
+            return;
+        }
         if (header == null || !MessageDigest.isEqual(header.getBytes(StandardCharsets.UTF_8), secret)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
