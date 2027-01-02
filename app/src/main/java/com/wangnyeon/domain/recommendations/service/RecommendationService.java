@@ -152,8 +152,8 @@ public class RecommendationService {
         List<StoreRow> thenStores,
         String message
     ) {
-        static Resolved located(AiPick pick, StoreRow current, List<StoreRow> placeHistory, int year) {
-            ThenStoreMatch match = ThenStoreMatch.of(current, placeHistory, year);
+        static Resolved located(AiPick pick, StoreRow current, List<StoreRow> placeStores, int year) {
+            ThenStoreMatch match = ThenStoreMatch.of(current, placeStores, year);
             return new Resolved(pick, match.status(), current, match.thenStores(),
                 ShareMessage.of(pick, current, match, year));
         }
