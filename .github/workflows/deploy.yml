@@ -27,7 +27,13 @@ env:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # workflow_run의 branches 필터는 head_branch 이름만 본다. 포크에서 main이라는 브랜치로 PR을 열어도 CI가 통과하면 여기까지 온다.
+    # 그래서 이 저장소에 push된 CI 결과로만 배포한다.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
 
@@ -43,6 +49,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
+          fetch-depth: 0
+
+      # 포크의 커밋도 이 저장소 주소로 받을 수 있다. 수동 배포에 넣은 SHA가 main에 들어간 커밋인지 확인한다.
+      - name: main에 들어간 커밋인지 확인
+        run: |
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "main에 없는 커밋은 배포하지 않습니다: $SHA" >&2
+            exit 1
+          fi
 
       - name: JDK 21 설정
         uses: actions/setup-java@v6
