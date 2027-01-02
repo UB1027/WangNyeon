@@ -17,6 +17,9 @@ public enum MatchStatus {
 
     /** 지금 가게의 자리를 정했는지. 정한 추천만 그 시절 가게와 공유 문장이 있다. */
     public boolean isLocated() {
-        return this != AMBIGUOUS && this != UNMATCHED;
+        return switch (this) {
+            case SAME_STORE, DIFFERENT_STORE, NO_RECORD -> true;
+            case AMBIGUOUS, UNMATCHED -> false;
+        };
     }
 }
