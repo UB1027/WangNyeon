@@ -35,7 +35,7 @@ terraform plan
 terraform apply
 ```
 
-계정에 GitHub OIDC 공급자가 이미 있어서 만들다 실패하면 `terraform.tfvars`에 `create_github_oidc_provider = false`를 넣고 다시 apply한다.
+계정에 GitHub OIDC 공급자가 이미 있어서 만들다 실패하면 `terraform.tfvars.example`에 `create_github_oidc_provider = false`를 넣고 다시 apply한다.
 
 ## 3. GenRank 키 넣기
 

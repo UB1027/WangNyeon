@@ -40,3 +40,11 @@ out/
 
 ### 화면 스크립트 ###
 node_modules/
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
