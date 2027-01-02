@@ -29,3 +29,10 @@ resource "aws_ssm_parameter" "genrank_key" {
     ignore_changes = [value]
   }
 }
+
+# deploy.sh가 DB 백업 스크립트를 설치할 때 읽는다. 비밀값은 아니다.
+resource "aws_ssm_parameter" "backup_bucket" {
+  name  = "/wangnyeon/BACKUP_BUCKET"
+  type  = "String"
+  value = var.bucket_name
+}

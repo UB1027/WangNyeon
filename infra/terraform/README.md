@@ -96,6 +96,7 @@ sudo docker exec wangnyeon-db-1 psql -U wangnyeon -d wangnyeon -c "SELECT setval
 | 서버 셸 | `terraform output -raw session_manager` 명령 |
 | 앱 로그 | 서버에서 `sudo docker compose -f /opt/wangnyeon/compose.yml logs -f app` |
 | 백업 바로 하기 | 서버에서 `sudo systemctl start wangnyeon-backup` |
+| 예전 버전으로 되돌리기 | Actions → Deploy → Run workflow → sha에 40자 커밋 해시 |
 | 운영 DB 마이그레이션 기록 | 서버에서 `sudo docker exec wangnyeon-db-1 psql -U wangnyeon -d wangnyeon -c "SELECT version, checksum FROM flyway_schema_history"` |
 | 전부 지우기 | `ec2.tf`의 `prevent_destroy`를 false로 바꾸고 `terraform destroy`. 버킷은 직접 비우고 지운다. |
 

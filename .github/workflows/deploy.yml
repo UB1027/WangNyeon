@@ -6,6 +6,10 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      sha:
+        description: "배포할 40자 커밋 SHA. 비우면 main 최신. 예전 SHA를 넣으면 롤백된다."
+        required: false
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ concurrency:
 env:
   AWS_REGION: ap-northeast-2
   IMAGE: ghcr.io/ub1027/wangnyeon
-  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  SHA: ${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   deploy:
@@ -28,6 +32,13 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      - name: 배포할 SHA 확인
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "SHA는 40자 커밋 해시여야 합니다: $SHA" >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v7
         with:

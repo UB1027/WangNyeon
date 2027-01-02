@@ -1,5 +1,6 @@
 #!/bin/bash
-# EC2를 처음 만들 때 한 번만 돈다. 앱은 GitHub Actions가 SSM으로 배포한다 (infra/deploy/deploy.sh).
+# EC2를 처음 만들 때 한 번만 돈다. 앱 배포와 DB 백업 설치는 GitHub Actions가 SSM으로 부르는 deploy.sh가 맡는다.
+# 여기를 고쳐도 이미 만든 EC2에는 적용되지 않는다 (ec2.tf의 ignore_changes). 나중에 바뀔 수 있는 설정은 deploy.sh에 둔다.
 set -euxo pipefail
 
 # Docker와 compose 플러그인
@@ -18,37 +19,3 @@ swapon /swapfile
 echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
 
 mkdir -p /opt/wangnyeon
-
-# 매일 새벽 4시(한국 시간) DB를 S3로 백업한다. 오래된 백업은 S3 수명 주기가 지운다 (s3.tf).
-cat > /usr/local/bin/wangnyeon-backup <<'EOF'
-#!/bin/bash
-set -euo pipefail
-docker exec wangnyeon-db-1 pg_dump -U wangnyeon -d wangnyeon -Fc \
-  | aws s3 cp - "s3://${bucket}/backups/$(date +%F).dump" --region ${region}
-EOF
-chmod 755 /usr/local/bin/wangnyeon-backup
-
-cat > /etc/systemd/system/wangnyeon-backup.service <<'EOF'
-[Unit]
-Description=Back up wangnyeon PostgreSQL to S3
-After=docker.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/wangnyeon-backup
-EOF
-
-cat > /etc/systemd/system/wangnyeon-backup.timer <<'EOF'
-[Unit]
-Description=Daily wangnyeon DB backup
-
-[Timer]
-OnCalendar=*-*-* 04:00:00 Asia/Seoul
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOF
-
-systemctl daemon-reload
-systemctl enable --now wangnyeon-backup.timer
