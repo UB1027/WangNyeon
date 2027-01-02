@@ -12,7 +12,8 @@ export interface YearPickerOptions {
 
 /**
  * 떠난 해 고르기. 슬라이더를 끌면 input 이벤트가 수십 번 나온다.
- * GenRank 호출 한도가 분당 30회라 서버 캐시가 있어도 요청은 멈춘 뒤 한 번만 보낸다.
+ * GenRank 목록은 서버가 해와 상관없이 캐시하지만, 해마다 가게 기록을 다시 맞추는 DB 조회가 돈다.
+ * 그래서 요청은 손을 멈춘 뒤 한 번만 보낸다.
  */
 export class YearPicker {
     private readonly value = byId('year-value', HTMLOutputElement);
