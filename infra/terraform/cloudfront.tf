@@ -11,7 +11,7 @@ data "aws_cloudfront_origin_request_policy" "all_viewer" {
 }
 
 locals {
-  origin_id = "ec2"
+  origin_id    = "ec2"
   static_paths = ["/css/*", "/js/*", "/fonts/*", "/data/*"]
 }
 
@@ -20,7 +20,7 @@ resource "aws_cloudfront_distribution" "site" {
   comment         = "wangnyeon"
   is_ipv6_enabled = true
   http_version    = "http2and3"
-  price_class = "PriceClass_200"
+  price_class     = "PriceClass_200"
 
   origin {
     origin_id   = local.origin_id
