@@ -24,6 +24,7 @@ class ProbeGroupsTest {
     @Test
     void readiness는_DB_상태를_본다() {
         assertThat(mvc.get().uri("/readyz"))
+            .hasStatusOk()
             .bodyJson()
             .hasPath("$.components.readinessState")
             .hasPath("$.components.db");
@@ -33,6 +34,7 @@ class ProbeGroupsTest {
     void liveness는_DB_상태를_보지_않는다() {
         // livenessState가 보여야 components가 실제로 응답에 나온 것이다. 없으면 아래 검사는 늘 통과한다.
         assertThat(mvc.get().uri("/livez"))
+            .hasStatusOk()
             .bodyJson()
             .hasPath("$.components.livenessState")
             .doesNotHavePath("$.components.db");
