@@ -13,5 +13,13 @@ public enum MatchStatus {
     /** 같은 이름의 영업 중인 가게가 여러 자리에 있어 어느 곳인지 정할 수 없다. 체인점이 대부분이다. */
     AMBIGUOUS,
     /** 영업 중인 가게 중에 이름이 맞는 곳이 없다. */
-    UNMATCHED
+    UNMATCHED;
+
+    /** 지금 가게의 자리를 정했는지. 정한 추천만 그 시절 가게와 공유 문장이 있다. */
+    public boolean isLocated() {
+        return switch (this) {
+            case SAME_STORE, DIFFERENT_STORE, NO_RECORD -> true;
+            case AMBIGUOUS, UNMATCHED -> false;
+        };
+    }
 }
