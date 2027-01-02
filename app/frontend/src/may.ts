@@ -31,7 +31,7 @@ export class MayView {
                     locating ? '근처 가게를 확인하고 있어요.' : '이번 주 AI 추천 중 같은 동 가게가 없어요.');
             }
             return h('article', { class: 'site' },
-                h('span', { class: 'site__no' }, `사적 제${site.no}호`),
+                h('span', { class: 'site__no' }, `5·18사적지 제${site.no}호`),
                 h('h3', {}, site.name),
                 h('p', {}, site.description),
                 footer,
