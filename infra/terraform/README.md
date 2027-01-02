@@ -89,6 +89,29 @@ sudo docker exec wangnyeon-db-1 psql -U wangnyeon -d wangnyeon -c "SELECT setval
 
 `start-session`을 쓰려면 로컬에 [Session Manager 플러그인](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)이 있어야 한다. 새 PowerShell 창이면 1단계의 `$bucket`을 다시 정한다.
 
+## 7. 백업에서 복원하기
+
+백업은 복원해 봐야 쓸 수 있는지 안다. 운영 DB를 건드리지 않는 연습부터 한 번 해 둔다.
+
+```bash
+# 서버 안에서. 날짜와 버킷 이름을 바꿔 넣는다. 파일 이름은 한국 날짜다.
+aws s3 ls s3://wangnyeon-123456789012/backups/ --region ap-northeast-2
+aws s3 cp s3://wangnyeon-123456789012/backups/2027-01-02.dump /tmp/restore.dump --region ap-northeast-2
+sudo docker cp /tmp/restore.dump wangnyeon-db-1:/tmp/restore.dump
+
+# 연습: 임시 DB에 풀어 보고 지운다
+sudo docker exec wangnyeon-db-1 createdb -U wangnyeon wangnyeon_restore_check
+sudo docker exec wangnyeon-db-1 pg_restore -U wangnyeon -d wangnyeon_restore_check /tmp/restore.dump
+sudo docker exec wangnyeon-db-1 psql -U wangnyeon -d wangnyeon_restore_check -c "SELECT (SELECT count(*) FROM place) AS places, (SELECT count(*) FROM store) AS stores, (SELECT count(*) FROM share) AS shares"
+sudo docker exec wangnyeon-db-1 dropdb -U wangnyeon wangnyeon_restore_check
+
+# 실제 복원: 앱을 멈추고 덤프 시점으로 되돌린다. 그 뒤에 생긴 공유 링크는 사라진다.
+cd /opt/wangnyeon
+sudo docker compose stop app
+sudo docker exec wangnyeon-db-1 pg_restore -U wangnyeon -d wangnyeon --clean --if-exists --single-transaction /tmp/restore.dump
+sudo docker compose start app
+```
+
 ## 자주 쓰는 것
 
 | 하고 싶은 것 | 방법 |
