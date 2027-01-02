@@ -8,9 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-// 실제 PostgreSQL 스키마(JSONB, UNIQUE NULLS NOT DISTINCT)로 검증하고 롤백한다. 실제 데이터와 겹치지 않는 id·추천 id를 쓴다.
+// 실제 PostgreSQL 스키마(JSONB, 측정 주가 NULL이면 묶지 않는 UNIQUE)로 검증하고 롤백한다. 실제 데이터와 겹치지 않는 id·추천 id를 쓴다.
 @SpringBootTest
 @Transactional
 class ShareRepositoryTest {
@@ -19,6 +20,9 @@ class ShareRepositoryTest {
 
     @Autowired
     private ShareRepository shareRepository;
+
+    @Autowired
+    private JdbcClient jdbcClient;
 
     @Test
     void 저장한_스냅샷을_id로_그대로_읽는다() {
@@ -79,6 +83,38 @@ class ShareRepositoryTest {
     @Test
     void 없는_id는_빈_값을_돌려준다() {
         assertThat(shareRepository.findSnapshotById("wnMissing0")).isEmpty();
+    }
+
+    // 이미 공유된 링크의 snapshot 형식이다. 이 JSON을 고쳐야 테스트가 통과한다면 예전 링크가 열리지 않는다는 뜻이다.
+    @Test
+    void 이미_저장된_형식의_스냅샷을_읽는다() {
+        jdbcClient.sql("""
+                INSERT INTO share (id, recommendation_id, year, measured_week, snapshot)
+                VALUES ('wnGolden01', 'wn-test-golden', 2010, DATE '2026-12-28', CAST(:snapshot AS JSONB))
+                """)
+            .param("snapshot", """
+                {
+                  "recommendationId": "wn-test-golden",
+                  "name": "왕년테스트카페",
+                  "mentionCount": 3,
+                  "averageRank": 1.3,
+                  "mentionedBy": ["GPT", "Claude", "Gemini"],
+                  "year": 2010,
+                  "measuredWeek": "2026-12-28",
+                  "modelCount": 3,
+                  "status": "DIFFERENT_STORE",
+                  "placeId": 10,
+                  "currentStore": {"name": "Cafe 왕년테스트", "address": "왕년테스트시 가로 1", "openedOn": "2012-09-01", "closedOn": null},
+                  "thenStores": [
+                    {"name": "왕년테스트다방", "address": "왕년테스트시 가로 1", "openedOn": "1995-03-01", "closedOn": "2012-06-30"}
+                  ],
+                  "message": "AI 추천 맛집 '왕년테스트카페', 2010년에 '왕년테스트다방' 있던 자리야. (왕년테스트시 가로 1)"
+                }
+                """)
+            .update();
+
+        assertThat(shareRepository.findSnapshotById("wnGolden01"))
+            .hasValue(snapshot("wn-test-golden", 2010, MEASURED_WEEK));
     }
 
     private static ShareSnapshot snapshot(String recommendationId, int year, LocalDate measuredWeek) {
