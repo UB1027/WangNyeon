@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title th:text="|왕년 · ${status}|">왕년</title>
+    <link rel="stylesheet" th:href="@{/css/wangnyeon.css}" href="/css/wangnyeon.css">
+</head>
+<body>
+<div class="page">
+    <header class="top container">
+        <a class="logo" th:href="@{/}" href="/">왕년</a>
+    </header>
+    <main class="container error-page">
+        <section class="sheet">
+            <span class="eyebrow eyebrow--muted" th:text="${status}">404</span>
+            <h1 th:text="${message}">찾으시는 정보가 없어요.</h1>
+            <p class="muted">주소가 잘렸는지 확인하거나, 처음부터 골라 보세요.</p>
+            <a class="btn btn--primary" th:href="@{/}" href="/">처음부터 골라 보기</a>
+        </section>
+    </main>
+    <footer class="footer container">
+        <span>출처 <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> · 가게 이력 행정안전부 인허가 데이터</span>
+    </footer>
+</div>
+</body>
+</html>
