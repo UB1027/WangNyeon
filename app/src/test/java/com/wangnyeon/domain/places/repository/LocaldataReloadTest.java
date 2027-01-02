@@ -107,6 +107,21 @@ class LocaldataReloadTest {
         assertThat(count("SELECT count(*) FROM localdata_staging")).isZero();
     }
 
+    @Test
+    void 키의_앞뒤_공백과_연속_공백이_달라도_같은_자리와_가게로_본다() {
+        stage("WN-RELOAD-1", LOT_A, null, "왕년테스트다방", "1995-03-01", null);
+        reload();
+        long placeId = placeId(LOT_A);
+        long storeId = storeId("WN-RELOAD-1");
+
+        stage(" WN-RELOAD-1 ", "  " + LOT_A.replace(" ", "  ") + " ", null, "왕년테스트다방", "1995-03-01", "2012-06-30");
+        reload();
+
+        assertThat(placeId(LOT_A)).isEqualTo(placeId);
+        assertThat(storeId("WN-RELOAD-1")).isEqualTo(storeId);
+        assertThat(closedOn("WN-RELOAD-1")).isEqualTo(LocalDate.of(2012, 6, 30));
+        assertThat(managementNosAt(placeId)).containsExactly("WN-RELOAD-1");
+    }
     // TRUNCATE가 실패하면 트랜잭션이 중단되므로 테스트마다 한 문장만 실행한다.
     // place만 TRUNCATE하면 외래 키 검사에서 먼저 실패하므로 store와 함께 비운다.
     @Test
