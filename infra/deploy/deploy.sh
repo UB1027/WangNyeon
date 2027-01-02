@@ -43,7 +43,8 @@ trap 'rm -f "\$tmp"' EXIT
 docker exec wangnyeon-db-1 pg_dump -U wangnyeon -d wangnyeon -Fc > "\$tmp"
 # 덤프가 끝까지 온전한지 확인한 뒤에만 올린다. 바로 스트리밍으로 올리면 pg_dump가 중간에 죽어도 잘린 파일이 정상 이름으로 남는다.
 docker exec -i wangnyeon-db-1 pg_restore --list < "\$tmp" > /dev/null
-aws s3 cp "\$tmp" "s3://${BACKUP_BUCKET}/backups/\$(date +%F).dump" --region ${REGION} --only-show-errors
+# 서버 시계는 UTC라 04:00 KST에 돌면 date가 전날이 된다. 파일 이름은 한국 날짜로 붙인다.
+aws s3 cp "\$tmp" "s3://${BACKUP_BUCKET}/backups/\$(TZ=Asia/Seoul date +%F).dump" --region ${REGION} --only-show-errors
 EOF
 chmod 755 /usr/local/bin/wangnyeon-backup
 
