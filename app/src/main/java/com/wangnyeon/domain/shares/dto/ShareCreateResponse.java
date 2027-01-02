@@ -1,4 +1,6 @@
 package com.wangnyeon.domain.shares.dto;
 
-public class ShareCreateResponse {
+public record ShareCreateResponse(
+    String shareId
+) {
 }

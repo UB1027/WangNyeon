@@ -1,4 +1,7 @@
 package com.wangnyeon.domain.shares.service;
 
-public class CreatedShare {
+public record CreatedShare(
+    String shareId,
+    boolean created
+) {
 }

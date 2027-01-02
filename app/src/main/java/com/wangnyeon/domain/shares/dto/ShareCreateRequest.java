@@ -1,4 +1,10 @@
 package com.wangnyeon.domain.shares.dto;
 
-public class ShareCreateRequest {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+public record ShareCreateRequest(
+    @NotBlank String recommendationId,
+    @NotNull Integer year
+) {
 }
