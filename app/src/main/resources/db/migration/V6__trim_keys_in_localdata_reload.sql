@@ -33,14 +33,27 @@ BEGIN
         road_address  = NULLIF(regexp_replace(btrim(road_address), '\s+', ' ', 'g'), ''),
         name          = btrim(name);
 
-    -- 키가 비었거나 기간이 뒤집힌 기록은 건너뛴다. 조건이 NULL이어도 지우도록 IS NOT TRUE로 비교한다.
+    -- 키가 비었거나, 기간이 뒤집혔거나, 컬럼 길이(V1)를 넘는 기록은 건너뛴다. 한 건 때문에 전체 적재가 실패하지 않게 한다.
+    -- 조건이 NULL이어도 지우도록 IS NOT TRUE로 비교한다.
     DELETE FROM localdata_staging
     WHERE (management_no <> ''
         AND lot_address <> ''
         AND name <> ''
+        AND char_length(management_no) <= 50
+        AND char_length(lot_address) <= 200
+        AND char_length(name) <= 200
+        AND (road_address IS NULL OR char_length(road_address) <= 200)
         AND opened_on IS NOT NULL
         AND (closed_on IS NULL OR closed_on >= opened_on)) IS NOT TRUE;
     GET DIAGNOSTICS skipped_count = ROW_COUNT;
+
+    -- 같은 관리번호가 여러 번 들어오면 나중에 넣은 기록만 남긴다.
+    -- 자리를 넣기 전에 지워야 예전 기록의 주소로 가게가 하나도 없는 자리가 생기지 않는다.
+    DELETE FROM localdata_staging s
+    WHERE EXISTS (SELECT 1
+                  FROM localdata_staging t
+                  WHERE t.management_no = s.management_no
+                    AND t.seq > s.seq);
 
     -- 한 자리에 가게가 여럿이면 도로명 주소가 있는 기록 중 가장 최근에 연 가게의 것을 쓴다.
     -- 이번 데이터에 도로명 주소가 없으면 기존 값을 지우지 않는다. 값이 같으면 행을 다시 쓰지 않는다.
@@ -54,7 +67,7 @@ BEGIN
           AND place.road_address IS DISTINCT FROM EXCLUDED.road_address;
     GET DIAGNOSTICS place_count = ROW_COUNT;
 
-    -- 같은 관리번호가 여러 번 들어오면 나중에 넣은 기록을 쓴다. 주소가 바뀐 가게는 새 자리로 옮긴다.
+    -- 관리번호마다 기록이 하나만 남아 있다. 주소가 바뀐 가게는 새 자리로 옮기고, 원래 자리는 남긴다.
     INSERT INTO store (management_no, place_id, name, opened_on, closed_on)
     SELECT DISTINCT ON (s.management_no) s.management_no, p.id, s.name, s.opened_on, s.closed_on
     FROM localdata_staging s
