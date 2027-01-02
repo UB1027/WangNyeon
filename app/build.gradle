@@ -68,7 +68,8 @@ def frontendBuild = tasks.register('frontendBuild', Exec) {
     description = 'TypeScript를 한 파일로 묶어 /js/wangnyeon.js로 만든다.'
     dependsOn npmCi
     workingDir = frontendDir
-    inputs.files(frontendSources)
+    // 의존성 버전(esbuild 등)이 바뀌면 다시 묶는다. node_modules 대신 lock 파일을 입력으로 본다.
+    inputs.files(frontendSources, frontendDir.file('package-lock.json'))
     outputs.dir(frontendOut)
     commandLine npm, 'run', 'build', '--', "--outdir=${frontendOut.get().dir('static/js').asFile.absolutePath}"
 }
@@ -78,7 +79,7 @@ def frontendCheck = tasks.register('frontendCheck', Exec) {
     description = 'tsc 타입 검사와 node --test 단위 테스트를 돌린다.'
     dependsOn npmCi
     workingDir = frontendDir
-    inputs.files(frontendSources, frontendDir.dir('test'))
+    inputs.files(frontendSources, frontendDir.dir('test'), frontendDir.file('package-lock.json'))
     def stamp = layout.buildDirectory.file('frontend-check.stamp')
     outputs.file(stamp)
     commandLine npm, 'run', 'check'
