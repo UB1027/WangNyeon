@@ -1,4 +1,6 @@
 package com.wangnyeon.domain.system.dto;
 
-public record HealthResponse() {
+public record HealthResponse(
+    String status
+) {
 }
