@@ -6,11 +6,15 @@ on:
     paths:
       - "app/**"
       - ".github/workflows/app-ci.yml"
+      - "infra/deploy/**"
+      - ".github/workflows/deploy.yml"
   pull_request:
     branches: ["main", "develop"]
     paths:
       - "app/**"
       - ".github/workflows/app-ci.yml"
+      - "infra/deploy/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:

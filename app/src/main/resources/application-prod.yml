@@ -14,7 +14,18 @@ spring:
           cache-public: true
 
 server:
-  forward-headers-strategy: framework
+  # 요청은 CloudFront → EC2로만 들어온다 (보안 그룹이 CloudFront IP만 연다).
+  # CloudFront는 X-Forwarded-Proto 대신 CloudFront-Forwarded-Proto를 보내므로 Tomcat이 그 헤더를 읽게 한다.
+  # 그래야 공유 링크 Location 같은 절대 주소가 https로 만들어진다. Host는 CloudFront가 원래 값(xxx.cloudfront.net)을 넘긴다.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: ".*"
+      protocol-header: CloudFront-Forwarded-Proto
+
+wangnyeon:
+  # CloudFront만 아는 비밀 헤더 값. 없으면 시작하지 않는다. (OriginVerifyFilter)
+  origin-secret: ${ORIGIN_SECRET}
 
 management:
   server:

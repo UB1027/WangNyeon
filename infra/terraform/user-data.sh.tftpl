@@ -1,0 +1,21 @@
+#!/bin/bash
+# EC2를 처음 만들 때 한 번만 돈다. 앱 배포와 DB 백업 설치는 GitHub Actions가 SSM으로 부르는 deploy.sh가 맡는다.
+# 여기를 고쳐도 이미 만든 EC2에는 적용되지 않는다 (ec2.tf의 ignore_changes). 나중에 바뀔 수 있는 설정은 deploy.sh에 둔다.
+set -euxo pipefail
+
+# Docker와 compose 플러그인
+dnf install -y docker
+systemctl enable --now docker
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
+  https://github.com/docker/compose/releases/latest/download/docker-compose-linux-aarch64
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# 메모리 2GB에 JVM과 PostgreSQL을 같이 올리므로 스왑을 둔다.
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+
+mkdir -p /opt/wangnyeon

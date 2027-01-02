@@ -1,0 +1,46 @@
+# 운영(EC2)용. deploy.sh가 /opt/wangnyeon에 내려받고 .env를 SSM에서 채워 띄운다.
+# 요청 흐름: 사용자 → CloudFront(HTTPS) → EC2:80 → app:8080. DB 포트는 밖으로 열지 않는다.
+name: wangnyeon
+
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE가 필요합니다}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      GENRANK_KEY: ${GENRANK_KEY:?}
+      ORIGIN_SECRET: ${ORIGIN_SECRET:?}
+    ports:
+      - "80:8080"
+    # t4g.small(2GB)에 앱과 DB를 같이 올린다. 나머지는 OS와 페이지 캐시 몫.
+    mem_limit: 900m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wangnyeon
+      POSTGRES_USER: wangnyeon
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wangnyeon -d wangnyeon"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  db-data:
